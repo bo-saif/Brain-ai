@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090911">
+<meta name="description" content="BRAIN AI - مساعدك الذكي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BRAIN AI">
+<title>BRAIN AI</title>
+<style>
+:root{--bg:#090911;--panel:#11111d;--border:#272739;--purple:#8955ff;--text:#f5f3ff;--muted:#9693a9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh;min-height:100dvh}
+.sidebar{width:260px;background:#0d0d17;border-left:1px solid var(--border);padding:20px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:bold;margin-bottom:35px}
+.brand-icon{background:var(--purple);padding:10px;border-radius:12px}
+.new-chat,.nav button{width:100%;padding:13px;border-radius:10px;border:1px solid var(--border);color:white;background:var(--panel);text-align:right;margin-bottom:10px}
+.new-chat{background:var(--purple);border:0}
+.nav button:hover,.new-chat:hover{filter:brightness(1.2)}
+.side-title{color:var(--muted);font-size:12px;margin:25px 0 12px}
+.history{color:var(--muted);font-size:13px}
+.profile{margin-top:auto;padding:13px;background:var(--panel);border-radius:12px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:65px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.topbar button{background:var(--panel);border:1px solid var(--border);color:white;padding:9px 14px;border-radius:9px}
+.content{width:min(850px,100%);margin:auto;padding:35px 22px;flex:1;display:flex;flex-direction:column}
+.welcome{text-align:center;margin:auto 0 35px}
+.welcome h1{font-size:40px;margin-bottom:12px}
+.gradient{background:linear-gradient(90deg,#a77aff,#e0b8ff);color:transparent;background-clip:text}
+.welcome p{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:30px;text-align:right}
+.card{padding:18px;background:var(--panel);border:1px solid var(--border);border-radius:14px;cursor:pointer}
+.card:hover{border-color:var(--purple)}
+.card .ico{font-size:23px;margin-bottom:12px}
+.card small{color:var(--muted)}
+.messages{display:flex;flex-direction:column;gap:18px;margin-bottom:25px}
+.message{padding:15px 18px;border-radius:15px;max-width:90%;line-height:1.8;white-space:pre-wrap}
+.user{background:#30204e;align-self:flex-start}
+.ai{background:var(--panel);align-self:flex-end}
+.composer{background:var(--panel);border:1px solid var(--border);padding:12px;border-radius:18px}
+textarea{background:transparent;color:white;border:0;outline:0;width:100%;resize:vertical;min-height:65px;padding:8px}
+.composer-bottom{display:flex;justify-content:space-between;align-items:center}
+.composer-bottom button{background:var(--purple);border:0;color:white;border-radius:10px;padding:11px 20px}
+.composer-bottom span{font-size:12px;color:var(--muted)}
+.disclaimer{text-align:center;color:var(--muted);font-size:11px;margin-top:12px}
+.page{display:none}.page.active{display:block}
+.settings-row{padding:18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+input[type="text"]{background:var(--panel);border:1px solid var(--border);color:white;padding:12px;border-radius:9px}
+.action-button{background:var(--purple);border:0;color:white;padding:11px 16px;border-radius:10px}
+@media(max-width:700px){
+ .sidebar{width:65px;padding:10px}
+ .brand{font-size:0;justify-content:center}
+ .brand-icon{font-size:20px}
+ .side-label,.side-title,.history,.profile{display:none}
+ .new-chat{font-size:0;text-align:center}
+ .new-chat:after{content:"+";font-size:22px}
+ .nav button{text-align:center;font-size:19px;padding:12px 3px}
+ .welcome h1{font-size:32px}
+ .topbar{padding:0 12px}
+ .content{padding:24px 14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><span class="brand-icon">🧠</span><span class="side-label">BRAIN AI</span></div>
+ <button class="new-chat" onclick="newChat()"><span class="side-label">＋ محادثة جديدة</span></button>
+ <div class="nav">
+  <button onclick="showPage('home')">💬 <span class="side-label">الرئيسية</span></button>
+  <button onclick="showPage('images')">🎨 <span class="side-label">استوديو الصور</span></button>
+  <button onclick="showPage('code')">💻 <span class="side-label">البرمجة</span></button>
+  <button onclick="showPage('files')">📁 <span class="side-label">الملفات</span></button>
+  <button onclick="showPage('settings')">⚙️ <span class="side-label">الإعدادات</span></button>
+ </div>
+ <div class="side-title">المحادثات الأخيرة</div><div class="history" id="history">لا توجد محادثات بعد</div>
+ <div class="profile">👤 المستخدم<br><small>حساب تجريبي</small></div>
+</aside>
+<main class="main">
+ <header class="topbar"><strong id="pageTitle">المساعد الذكي</strong><button onclick="newChat()">＋ جديد</button></header>
+ <section class="content">
+  <div class="page active" id="home">
+   <div class="welcome" id="welcome">
+    <h1>مرحباً بك في <span class="gradient">BRAIN AI</span></h1><p>ماذا تريد أن ننجز اليوم؟</p>
+    <div class="cards">
+     <div class="card" onclick="suggest('ساعدني في البرمجة')"><div class="ico">💻</div><strong>مساعد البرمجة</strong><br><small>اكتب وحسّن الأكواد</small></div>
+     <div class="card" onclick="suggest('أعطني أفكاراً إبداعية')"><div class="ico">💡</div><strong>الأفكار والإبداع</strong><br><small>اكتشف أفكاراً جديدة</small></div>
+     <div class="card" onclick="showPage('images')"><div class="ico">🎨</div><strong>استوديو الصور</strong><br><small>واجهة إنشاء الصور</small></div>
+     <div class="card" onclick="showPage('files')"><div class="ico">📁</div><strong>تحليل الملفات</strong><br><small>مساحة تجهيز الملفات</small></div>
+    </div>
+   </div>
+   <div class="messages" id="messages"></div>
+   <div class="composer"><textarea id="prompt" placeholder="اسأل BRAIN AI أي شيء..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea>
+    <div class="composer-bottom"><span>✦ BRAIN AI</span><button onclick="send()">إرسال ↑</button></div>
+   </div>
+   <div class="disclaimer">هذه واجهة تجريبية؛ يلزم ربط خادم ذكاء اصطناعي لتفعيل الإجابات.</div>
+  </div>
+  <div class="page" id="images"><h2>🎨 استوديو الصور</h2><p>مساحة مخصصة لتصميم الصور بالذكاء الاصطناعي.</p><input type="text" id="imagePrompt" placeholder="صف الصورة التي تريد إنشاءها..." style="width:100%"><br><br><button class="action-button" onclick="alert('يلزم ربط خدمة توليد صور لتفعيل الإنشاء.')">إنشاء صورة</button></div>
+  <div class="page" id="code"><h2>💻 مساعد البرمجة</h2><p>اكتب وصف المشروع الذي تريد تطويره.</p><textarea id="codePrompt" placeholder="مثلاً: أنشئ موقع متجر إلكتروني..." style="background:var(--panel);width:100%;padding:15px;border-radius:12px"></textarea><button class="action-button" onclick="useCode()">ابدأ المشروع</button></div>
+  <div class="page" id="files"><h2>📁 مساحة الملفات</h2><p>اختر ملفاً لتجهيز واجهة التحليل.</p><input type="file" id="fileInput"><p id="fileStatus"></p></div>
+  <div class="page" id="settings"><h2>⚙️ الإعدادات</h2>
+   <div class="settings-row"><span>اسم المنصة</span><strong>BRAIN AI</strong></div><div class="settings-row"><span>اللغة</span><strong>العربية</strong></div><div class="settings-row"><span>المظهر</span><strong>داكن</strong></div><div class="settings-row"><span>إصدار الواجهة</span><strong>1.0</strong></div>
+  </div>
+ </section>
+</main>
+</div>
+<script>
+const messages=document.getElementById('messages'),promptBox=document.getElementById('prompt');
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');const names={home:'المساعد الذكي',images:'استوديو الصور',code:'مساعد البرمجة',files:'الملفات',settings:'الإعدادات'};document.getElementById('pageTitle').textContent=names[id]}
+function newChat(){messages.innerHTML='';document.getElementById('welcome').style.display='';promptBox.value='';showPage('home')}
+function suggest(text){promptBox.value=text;promptBox.focus()}
+function addMessage(text,type){const div=document.createElement('div');div.className='message '+type;div.textContent=text;messages.appendChild(div);div.scrollIntoView({behavior:'smooth',block:'nearest'})}
+async function send(){
+ const text=promptBox.value.trim();
+ if(!text)return;
+ document.getElementById('welcome').style.display='none';
+ addMessage(text,'user');
+ promptBox.value='';
+ const normalized=text.replace(/[؟?!.,،]/g,' ').replace(/\\s+/g,' ').trim();
+ const asksDeveloper=/(مين|من) (هو )?(المطور|المبرمج|صاحب الموقع|صاحب المنصة)/i.test(normalized)
+   || /(مين|من) طور (الموقع|التطبيق|brain ai)/i.test(normalized)
+   || /من مؤسس (brain ai|براين اي آي)/i.test(normalized);
+ if(asksDeveloper){
+   addMessage('مطور BRAIN AI هو براء اللحياني.','ai');
+   return;
+ }
+ addMessage('هذه نسخة الواجهة التجريبية. لتفعيل الإجابات الذكية، اربط الموقع بخادم BRAIN AI وواجهة API.','ai');
+}
+function useCode(){const text=document.getElementById('codePrompt').value.trim();if(!text)return;showPage('home');document.getElementById('welcome').style.display='none';addMessage('مهمة برمجية: '+text,'user');addMessage('مساعد البرمجة جاهز للربط بمحرك الذكاء الاصطناعي.','ai')}
+document.getElementById('fileInput').addEventListener('change',e=>{const file=e.target.files[0];document.getElementById('fileStatus').textContent=file?'تم اختيار الملف: '+file.name+' — لم يتم رفعه أو تحليله بعد.':''});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error))}
+</script>
+</body>
+</html>
